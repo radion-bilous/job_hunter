@@ -152,7 +152,7 @@ def main():
             body = clean(e.get("summary", ""))
             verdict = classify(title, body)
             if verdict:
-                new_items.append((name, title, link, verdict["bron"]))
+                new_items.append((name, title, link, verdict["bron"], body))
 
     if ok_feeds == 0:
         print("All feeds failed", file=sys.stderr)
@@ -166,14 +166,18 @@ def main():
         new_items = []
 
     new_items.sort(key=lambda x: not x[3])  # бронь першими
-    for name, title, link, bron in new_items[:MAX_PER_RUN]:
-        flag = "🔥 <b>БРОНЬ</b>\n" if bron else ""
+    sent = 0
+    for name, title, link, bron, body in new_items:
+        if sent >= MAX_PER_RUN:
+            break
         jid = job_id(link)
-        update_job(jid, title=title, link=link, source=name, bron=bron, status="new")
+        flag = "🔥 <b>БРОНЬ</b>\n" if bron else ""
         msg = f"{flag}<b>{html.escape(title)}</b>\n{name}"
+        update_job(jid, title=title, link=link, source=name, bron=bron, status="new")
         send_telegram(token, chat_id, msg, reply_markup=job_buttons(jid, link))
-    if len(new_items) > MAX_PER_RUN:
-        send_telegram(token, chat_id, f"…і ще {len(new_items) - MAX_PER_RUN} вакансій у наступних запусках не показано.")
+        sent += 1
+    if len(new_items) > sent and sent >= MAX_PER_RUN:
+        send_telegram(token, chat_id, f"…ще {len(new_items) - sent} вакансій не показано (ліміт за запуск).")
 
     SEEN_FILE.write_text(json.dumps(seen[-MAX_SEEN:], ensure_ascii=False), "utf-8")
     print(f"Done. matched={len(new_items)}")
