@@ -1,0 +1,10 @@
+Hello,
+
+I'm applying for the {title} position. I'm a QA Engineer with 8+ years of experience, mostly in manual testing (functional, regression, exploratory, test documentation) with practical automation in Playwright and TypeScript.
+
+I have worked on healthcare, fintech and e-commerce products, test APIs with Postman, write SQL queries to verify data, and work with Jira and CI/CD pipelines. My English is at an intermediate level and sufficient for daily work with a team.
+
+My CV is attached. I'd be glad to discuss how I can help your team.
+
+Best regards,
+Radion Bilous
